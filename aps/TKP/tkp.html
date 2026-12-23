@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form Pengisian BA Olah TKP</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tesseract.js untuk OCR JPG/PNG/PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- PDF.js untuk merender halaman PDF saat scan -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- html2pdf.js untuk ekspor PDF langsung -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+
+    /* Custom scrollbar untuk tema gelap */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #18181b;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+
+    /* Styling input date & time pada mode gelap agar ikon kalender/jam terlihat jelas */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+
+    /* Kertas A4 Resmi untuk Pratinjau & Cetak PDF */
+    #pdf-document {
+      font-family: 'Times New Roman', Times, serif;
+      background: #ffffff;
+      color: #000000;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 18mm 20mm;
+      box-sizing: border-box;
+      line-height: 1.45;
+      font-size: 11.5pt;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+      }
+
+      #sidebar-panel,
+      #top-bar {
+        display: none !important;
+      }
+
+      #preview-wrapper {
+        padding: 0 !important;
+        background: #fff !important;
+      }
+
+      #pdf-document {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header Bar -->
+  <header id="top-bar"
+    class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center font-bold text-amber-400">
+        BA
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-semibold text-white">Form Pengisian BA Olah TKP</h1>
+        <p class="text-xs text-zinc-400">Tema Hitam Sederhana • Input Manual & Scan OCR (PDF/JPG)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="downloadPDF()"
+        class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs sm:text-sm transition flex items-center gap-2 shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Unduh PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- Panel Kiri: Form & Pengaturan -->
+    <aside id="sidebar-panel"
+      class="w-full lg:w-[460px] xl:w-[500px] border-r border-zinc-800 bg-zinc-950 flex flex-col max-h-none lg:max-h-[calc(100vh-61px)]">
+
+      <!-- Navigasi Tab -->
+      <div class="flex border-b border-zinc-800 bg-zinc-900/60 px-2 pt-2 gap-1">
+        <button id="tab-btn-form" onclick="switchTab('form')"
+          class="flex-1 py-2.5 px-3 rounded-t-lg text-xs sm:text-sm font-medium bg-zinc-950 text-amber-400 border border-b-0 border-zinc-800 transition">
+          Form BA TKP
+        </button>
+        <button id="tab-btn-anggota" onclick="switchTab('anggota')"
+          class="flex-1 py-2.5 px-3 rounded-t-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 border border-transparent transition">
+          Pengaturan Anggota (3 Regu)
+        </button>
+      </div>
+
+      <!-- Konten Tab (Scrollable) -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- ==================== TAB 1: FORM BA TKP ==================== -->
+        <div id="tab-content-form" class="space-y-4">
+
+          <!-- Kontainer Scan Dokumen OCR -->
+          <section class="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">1. Scan Dokumen (OCR)</h2>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">PDF / JPG / PNG</span>
+            </div>
+            <label
+              class="flex flex-col items-center justify-center w-full h-20 border border-dashed border-zinc-700 hover:border-amber-500 rounded-lg cursor-pointer bg-zinc-950/60 transition">
+              <div class="flex flex-col items-center justify-center text-center px-3">
+                <p class="text-xs text-zinc-300 font-medium">Klik untuk unggah file scan</p>
+                <p id="ocr-status" class="text-[11px] text-zinc-500 mt-0.5">Mendukung JPG, PNG, atau PDF</p>
+              </div>
+              <input type="file" accept=".jpg,.jpeg,.png,.pdf" onchange="handleOCRUpload(event)" class="hidden" />
+            </label>
+            <div id="ocr-result-box" class="hidden space-y-2">
+              <textarea id="ocr-raw-text" rows="3"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-amber-500"
+                placeholder="Hasil teks scan akan muncul di sini..."></textarea>
+              <button type="button" onclick="applyOCRToForm()"
+                class="w-full py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-amber-400 transition">
+                Masukkan ke Situasi TKP
+              </button>
+            </div>
+          </section>
+
+          <!-- Kontainer Kop Surat (Disembunyikan dari tab utama) -->
+          <section class="hidden">
+            <input id="kop-instansi" type="text" value="KEPOLISIAN NEGARA REPUBLIK INDONESIA" />
+            <input id="kop-daerah" type="text" value="DAERAH METRO JAYA" />
+            <input id="kop-resort" type="text" value="RESORT METRO BEKASI" />
+            <input id="kop-alamat" type="text" value="Jl. Ki Hajar Dewantara No. 1 Cikarang 17550" />
+          </section>
+
+          <!-- KONTAINER 2: WAKTU DILAPORKAN / LAPORAN POLISI -->
+          <section class="p-3.5 rounded-xl bg-zinc-900 border border-sky-500/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400">2. Waktu Dilaporkan</h2>
+              <span id="badge-waktu-lapor"
+                class="text-[11px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-medium">Pagi</span>
+            </div>
+            <input id="lapor-hari" type="hidden" value="Selasa" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Pilih Tanggal</label>
+                <input id="lapor-tanggal" type="date" value="2023-06-20" onchange="updateWaktuOtomatis('lapor')"
+                  class="w-full rounded-lg bg-zinc-950 border border-zinc-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Pilih Jam</label>
+                <input id="lapor-jam" type="time" value="08:00" onchange="updateWaktuOtomatis('lapor')"
+                  class="w-full rounded-lg bg-zinc-950 border border-zinc-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Nomor Laporan Polisi (LP)</label>
+              <input id="lp-nomor" type="text" value="LP/B/001/VI/2023/SPKT/POLDA METRO JAYA" oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+            </div>
+            <p class="text-[11px] text-zinc-400">
+              Terbaca otomatis di dokumen: <span id="preview-info-lapor" class="text-zinc-200 font-medium">Selasa, 20
+                Juni 2023 pukul 08.00 WIB (Pagi)</span>
+            </p>
+          </section>
+
+          <!-- KONTAINER 3: WAKTU PELAKSANAAN TKP -->
+          <section class="p-3.5 rounded-xl bg-zinc-900 border border-amber-500/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400">3. Waktu Pelaksanaan TKP</h2>
+              <span id="badge-waktu-tkp"
+                class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">Pagi</span>
+            </div>
+            <input id="tkp-hari" type="hidden" value="Selasa" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Pilih Tanggal</label>
+                <input id="tkp-tanggal" type="date" value="2023-06-20" onchange="updateWaktuOtomatis('tkp')"
+                  class="w-full rounded-lg bg-zinc-950 border border-zinc-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Pilih Jam</label>
+                <input id="tkp-jam" type="time" value="09:00" onchange="updateWaktuOtomatis('tkp')"
+                  class="w-full rounded-lg bg-zinc-950 border border-zinc-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer" />
+              </div>
+            </div>
+            <p class="text-[11px] text-zinc-400">
+              Terbaca otomatis di dokumen: <span id="preview-info-tkp" class="text-zinc-200 font-medium">Selasa, 20 Juni
+                2023 pukul 09.00 WIB (Pagi)</span>
+            </p>
+          </section>
+
+          <!-- KONTAINER 4: PILIHAN REGU AKTIF -->
+          <section class="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">4. Regu Bertugas</h2>
+              <button type="button" onclick="switchTab('anggota')"
+                class="text-[11px] text-amber-400 hover:underline">Kelola Anggota →</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectRegu(0)" id="btn-regu-0"
+                class="py-2 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition">Regu
+                1</button>
+              <button type="button" onclick="selectRegu(1)" id="btn-regu-1"
+                class="py-2 rounded-lg text-xs font-semibold border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white transition">Regu
+                2</button>
+              <button type="button" onclick="selectRegu(2)" id="btn-regu-2"
+                class="py-2 rounded-lg text-xs font-semibold border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white transition">Regu
+                3</button>
+            </div>
+          </section>
+
+          <!-- KONTAINER 5: PERKARA & HASIL TKP -->
+          <section class="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">5. Perkara & Hasil TKP</h2>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] text-zinc-400">Pasal</label>
+                <span id="ai-pasal-status" class="text-[10px] text-amber-400"></span>
+              </div>
+              <div class="flex gap-2">
+                <input id="perkara-pasal-input" type="text" value="Pasal 340 KUHP"
+                  placeholder="Ketik langsung pasal yang dicari (contoh: Pasal 340 KUHP)..."
+                  oninput="scheduleCariPasalAI()"
+                  class="flex-1 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+                <button id="btn-cari-pasal-ai" type="button" onclick="cariBunyiPasalAI()"
+                  class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs transition whitespace-nowrap">
+                  Cari AI
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Bunyi Pasal (Otomatis dari AI, tetap bisa diedit
+                manual)</label>
+              <textarea id="perkara-bunyi-pasal" rows="2" oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">Pembunuhan berencana sebagaimana dimaksud dalam Pasal 340 KUHP.</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Alamat TKP</label>
+              <input id="tkp-alamat" type="text"
+                value="Jl. Malaka Jaya III No 40 Rt 007/011 Kel. Rorotan Kec Cilincing Jakarta Utara"
+                oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Situasi TKP</label>
+              <textarea id="tkp-situasi" rows="3" oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">Keadaan cuaca pada saat petugas datang di TKP cuaca cerah. TKP merupakan pemukiman padat penduduk dan telah dipasang Police Line untuk menjaga status quo.</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Hasil yang Ditemukan di TKP</label>
+              <textarea id="tkp-hasil-temuan" rows="3" oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">Ditemukan identitas korban melalui KTP dan alat MAMBIS atas nama Tn. ROMI (56 th). Pada tubuh korban ditemukan luka terbuka diduga akibat benda tajam pada dada kiri dan punggung kanan.</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Barang Bukti</label>
+              <textarea id="tkp-bb" rows="2" oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">- Pisau yang terdapat noda darah yang diduga digunakan oleh pelaku.
+- Gelas kaca yang terdapat noda darah diduga digunakan pelaku untuk minum.</textarea>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 2: PENGATURAN ANGGOTA ==================== -->
+        <div id="tab-content-anggota" class="hidden space-y-4">
+          <!-- Penyidik Utama (Dipindahkan dari tab utama) -->
+          <section class="p-3.5 rounded-xl bg-zinc-900 border border-amber-500/40 space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400">Penyidik Utama</h2>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Nama Penyidik</label>
+              <input id="penyidik-nama" type="text" value="GUNAWAN PANGARIBUAN, S.H" oninput="renderDocument()"
+                class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Pangkat / NRP</label>
+                <input id="penyidik-pangkat-nrp" type="text" value="AKP NRP 72020697" oninput="renderDocument()"
+                  class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Jabatan</label>
+                <input id="penyidik-jabatan" type="text" value="Kanit Identifikasi" oninput="renderDocument()"
+                  class="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+          </section>
+
+          <!-- Editor 3 Regu -->
+          <div id="regu-editor-container" class="space-y-3"></div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Panel Kanan: Pratinjau Dokumen A4 -->
+    <section id="preview-wrapper"
+      class="flex-1 bg-zinc-900/60 overflow-auto p-4 sm:p-6 flex justify-center items-start">
+      <div id="pdf-document" class="shadow-2xl rounded-sm"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    let activeReguIndex = 0;
+    const reguData = [
+      {
+        namaRegu: 'Regu 1',
+        anggota: [
+          { nama: 'WAWAN', pangkat: 'AIPDA', nrp: '81101153' },
+          { nama: 'KISWANTORO R.', pangkat: 'AIPDA', nrp: '84030491' },
+          { nama: 'KISWANTORO R.', pangkat: 'AIPDA', nrp: '84030491' }
+        ]
+      },
+      {
+        namaRegu: 'Regu 2',
+        anggota: [
+          { nama: 'JONI SUKOCO', pangkat: 'AIPTU', nrp: '70070146' },
+          { nama: 'RIADI NUGROHO', pangkat: 'AIPDA', nrp: '85120019' },
+          { nama: 'DENY FIRMANSYAH', pangkat: 'BRIPTU', nrp: '98080698' }
+        ]
+      },
+      {
+        namaRegu: 'Regu 3',
+        anggota: [
+          { nama: 'ANDI HARYANTO', pangkat: 'AIPDA', nrp: '86050084' },
+          { nama: 'HUSNA RHASIDIN', pangkat: 'BRIPKA', nrp: '87120310' },
+          { nama: 'AGUNG HERMAWAN L', pangkat: 'BRIPDA', nrp: '02090801' }
+        ]
+      }
+    ];
+
+    const daftarBunyiPasal = {
+      'Pasal 340 KUHP': 'Pembunuhan berencana sebagaimana dimaksud dalam Pasal 340 KUHP.',
+      'Pasal 338 KUHP': 'Barang siapa dengan sengaja merampas nyawa orang lain, diancam karena pembunuhan sebagaimana dimaksud dalam Pasal 338 KUHP.',
+      'Pasal 362 KUHP': 'Pencurian sebagaimana dimaksud dalam Pasal 362 KUHP.',
+      'Pasal 363 KUHP': 'Pencurian dengan pemberatan sebagaimana dimaksud dalam Pasal 363 KUHP.',
+      'Pasal 365 KUHP': 'Pencurian dengan kekerasan sebagaimana dimaksud dalam Pasal 365 KUHP.',
+      'Pasal 170 KUHP': 'Kekerasan secara bersama-sama di muka umum terhadap orang atau barang sebagaimana dimaksud dalam Pasal 170 KUHP.',
+      'Pasal 351 KUHP': 'Penganiayaan sebagaimana dimaksud dalam Pasal 351 KUHP.'
+    };
+
+    let pasalDebounceTimer = null;
+    function scheduleCariPasalAI() {
+      clearTimeout(pasalDebounceTimer);
+      pasalDebounceTimer = setTimeout(() => {
+        const val = document.getElementById('perkara-pasal-input').value.trim();
+        if (val.length >= 3) {
+          cariBunyiPasalAI();
+        }
+      }, 900);
+    }
+
+    function findLocalBunyiPasal(query) {
+      const q = query.toLowerCase().replace(/\s+/g, ' ').trim();
+      for (const [key, value] of Object.entries(daftarBunyiPasal)) {
+        const k = key.toLowerCase();
+        const numOnly = k.replace(/[^0-9]/g, '');
+        if (k === q || k.includes(q) || q.includes(k) || (numOnly && q.includes(numOnly))) {
+          return value;
+        }
+      }
+      return null;
+    }
+
+    async function cariBunyiPasalAI() {
+      const inputEl = document.getElementById('perkara-pasal-input');
+      const bunyiEl = document.getElementById('perkara-bunyi-pasal');
+      const statusEl = document.getElementById('ai-pasal-status');
+      const btnEl = document.getElementById('btn-cari-pasal-ai');
+      const pasalText = inputEl.value.trim();
+
+      if (!pasalText) {
+        statusEl.textContent = 'Ketik pasal terlebih dahulu';
+        return;
+      }
+
+      statusEl.textContent = 'Mencari bunyi pasal...';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Mencari...';
+      }
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Berikan penjelasan singkat atau bunyi pasal hukum Indonesia untuk "${pasalText}" dalam 1-2 kalimat yang ringkas dan cocok untuk Berita Acara Olah TKP kepolisian. Langsung berikan bunyi/intisari pasalnya saja tanpa kata pengantar.`
+            }]
+          }]
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        const localMatch = findLocalBunyiPasal(pasalText);
+
+        if (aiText) {
+          bunyiEl.value = aiText;
+          statusEl.textContent = 'Terisi otomatis oleh AI';
+        } else if (localMatch) {
+          bunyiEl.value = localMatch;
+          statusEl.textContent = 'Terisi otomatis';
+        } else {
+          statusEl.textContent = 'Tidak ditemukan, silakan ketik manual';
+        }
+      } catch (err) {
+        const localMatch = findLocalBunyiPasal(pasalText);
+        if (localMatch) {
+          bunyiEl.value = localMatch;
+          statusEl.textContent = 'Terisi otomatis (offline)';
+        } else {
+          statusEl.textContent = 'Gagal memuat AI, silakan ketik manual';
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Cari AI';
+        }
+        renderDocument();
+      }
+    }
+
+    // Fungsi menentukan waktu Pagi / Siang / Sore / Malam berdasarkan jam
+    function getKeteranganWaktu(jamStr) {
+      if (!jamStr) return 'Pagi';
+      const hour = parseInt(jamStr.split(':')[0], 10);
+      if (hour >= 4 && hour < 11) return 'Pagi';
+      if (hour >= 11 && hour < 15) return 'Siang';
+      if (hour >= 15 && hour < 18) return 'Sore';
+      return 'Malam';
+    }
+
+    // Format tanggal ISO (YYYY-MM-DD) menjadi Hari + Tanggal Indonesia
+    function parseTanggalIndo(dateStr) {
+      if (!dateStr) return { hari: '', tanggalLengkap: '' };
+      const parts = dateStr.split('-');
+      const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      const hari = namaHari[d.getDay()];
+      const tanggalLengkap = `${d.getDate()} ${namaBulan[d.getMonth()]} ${d.getFullYear()}`;
+      return { hari, tanggalLengkap };
+    }
+
+    // Update otomatis hari (tersembunyi) & badge waktu (Pagi/Siang/Sore/Malam)
+    function updateWaktuOtomatis(prefix) {
+      const dateInput = document.getElementById(`${prefix}-tanggal`).value;
+      const timeInput = document.getElementById(`${prefix}-jam`).value;
+      const { hari, tanggalLengkap } = parseTanggalIndo(dateInput);
+      const ketWaktu = getKeteranganWaktu(timeInput);
+
+      // Simpan ke hidden input hari
+      document.getElementById(`${prefix}-hari`).value = hari;
+
+      // Update badge & info ringkas
+      const badge = document.getElementById(`badge-waktu-${prefix}`);
+      if (badge) badge.textContent = ketWaktu;
+
+      const jamDisplay = timeInput ? timeInput.replace(':', '.') : '00.00';
+      const info = document.getElementById(`preview-info-${prefix}`);
+      if (info) info.textContent = `${hari}, ${tanggalLengkap} pukul ${jamDisplay} WIB (${ketWaktu})`;
+
+      renderDocument();
+    }
+
+    // Navigasi Tab
+    function switchTab(tab) {
+      const formBtn = document.getElementById('tab-btn-form');
+      const anggotaBtn = document.getElementById('tab-btn-anggota');
+      const formContent = document.getElementById('tab-content-form');
+      const anggotaContent = document.getElementById('tab-content-anggota');
+
+      if (tab === 'form') {
+        formContent.classList.remove('hidden');
+        anggotaContent.classList.add('hidden');
+        formBtn.className = 'flex-1 py-2.5 px-3 rounded-t-lg text-xs sm:text-sm font-medium bg-zinc-950 text-amber-400 border border-b-0 border-zinc-800 transition';
+        anggotaBtn.className = 'flex-1 py-2.5 px-3 rounded-t-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 border border-transparent transition';
+      } else {
+        formContent.classList.add('hidden');
+        anggotaContent.classList.remove('hidden');
+        anggotaBtn.className = 'flex-1 py-2.5 px-3 rounded-t-lg text-xs sm:text-sm font-medium bg-zinc-950 text-amber-400 border border-b-0 border-zinc-800 transition';
+        formBtn.className = 'flex-1 py-2.5 px-3 rounded-t-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 border border-transparent transition';
+        renderReguEditors();
+      }
+    }
+
+    // Pilih regu aktif untuk BA TKP
+    function selectRegu(index) {
+      activeReguIndex = index;
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`btn-regu-${i}`);
+        if (i === index) {
+          btn.className = 'py-2 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition';
+        } else {
+          btn.className = 'py-2 rounded-lg text-xs font-semibold border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white transition';
+        }
+      });
+      renderDocument();
+    }
+
+    // Render UI Pengaturan 3 Regu di Tab Khusus Anggota
+    function renderReguEditors() {
+      const container = document.getElementById('regu-editor-container');
+      container.innerHTML = reguData.map((regu, rIdx) => `
+        <div class="p-3.5 rounded-xl bg-zinc-900 border ${activeReguIndex === rIdx ? 'border-amber-500/60' : 'border-zinc-800'} space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-white uppercase tracking-wider">${regu.namaRegu} (3 Anggota)</h3>
+            <button onclick="selectRegu(${rIdx}); renderReguEditors();" class="text-[11px] px-2.5 py-1 rounded ${activeReguIndex === rIdx ? 'bg-amber-500 text-zinc-950 font-semibold' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'}">
+              ${activeReguIndex === rIdx ? 'Aktif di BA' : 'Pilih Regu Ini'}
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${regu.anggota.map((ang, aIdx) => `
+              <div class="grid grid-cols-12 gap-1.5 items-center bg-zinc-950 p-2 rounded-lg border border-zinc-800">
+                <span class="col-span-1 text-[11px] text-zinc-500 font-bold text-center">${aIdx + 1}</span>
+                <input type="text" value="${ang.nama}" oninput="updateAnggota(${rIdx}, ${aIdx}, 'nama', this.value)" placeholder="Nama" class="col-span-5 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-500" />
+                <input type="text" value="${ang.pangkat}" oninput="updateAnggota(${rIdx}, ${aIdx}, 'pangkat', this.value)" placeholder="Pangkat" class="col-span-3 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-500" />
+                <input type="text" value="${ang.nrp}" oninput="updateAnggota(${rIdx}, ${aIdx}, 'nrp', this.value)" placeholder="NRP" class="col-span-3 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateAnggota(rIdx, aIdx, field, value) {
+      reguData[rIdx].anggota[aIdx][field] = value;
+      renderDocument();
+    }
+
+    // Render Dokumen Resmi A4
+    function renderDocument() {
+      const kopInstansi = document.getElementById('kop-instansi').value;
+      const kopDaerah = document.getElementById('kop-daerah').value;
+      const kopResort = document.getElementById('kop-resort').value;
+      const kopAlamat = document.getElementById('kop-alamat').value;
+
+      const penyidikNama = document.getElementById('penyidik-nama').value;
+      const penyidikPangkatNrp = document.getElementById('penyidik-pangkat-nrp').value;
+      const penyidikJabatan = document.getElementById('penyidik-jabatan').value;
+
+      const tkpDate = document.getElementById('tkp-tanggal').value;
+      const tkpJam = document.getElementById('tkp-jam').value;
+      const tkpParsed = parseTanggalIndo(tkpDate);
+      const tkpWaktuKet = getKeteranganWaktu(tkpJam);
+      const tkpJamStr = tkpJam ? tkpJam.replace(':', '.') : '00.00';
+
+      const laporDate = document.getElementById('lapor-tanggal').value;
+      const laporJam = document.getElementById('lapor-jam').value;
+      const laporParsed = parseTanggalIndo(laporDate);
+      const laporWaktuKet = getKeteranganWaktu(laporJam);
+      const laporJamStr = laporJam ? laporJam.replace(':', '.') : '00.00';
+
+      const lpNomor = document.getElementById('lp-nomor').value;
+      const perkaraBunyiPasal = document.getElementById('perkara-bunyi-pasal').value;
+      const tkpAlamat = document.getElementById('tkp-alamat').value;
+      const tkpSituasi = document.getElementById('tkp-situasi').value.replace(/\n/g, '<br/>');
+      const tkpHasilTemuan = document.getElementById('tkp-hasil-temuan').value.replace(/\n/g, '<br/>');
+      const tkpBB = document.getElementById('tkp-bb').value.replace(/\n/g, '<br/>');
+
+      const reguAktif = reguData[activeReguIndex];
+      const pembantu = reguAktif.anggota[0] || { nama: '-', pangkat: '-', nrp: '-' };
+
+      const anggotaRows = reguAktif.anggota.map((a, idx) => `
+        <tr>
+          <td style="width: 24px; padding: 2px 0;">${idx + 1}.</td>
+          <td style="width: 45%; padding: 2px 0;">${a.nama}</td>
+          <td style="width: 20%; padding: 2px 0;">/ ${a.pangkat}</td>
+          <td style="padding: 2px 0;">/ ${a.nrp}</td>
+        </tr>
+      `).join('');
+
+      const docEl = document.getElementById('pdf-document');
+      docEl.innerHTML = `
+        <div style="text-align: center; width: 65%; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 12px;">
+          <div style="font-weight: bold; font-size: 11pt;">${kopInstansi}</div>
+          <div style="font-weight: bold; font-size: 11pt;">${kopDaerah}</div>
+          <div style="font-weight: bold; font-size: 11pt;">${kopResort}</div>
+          <div style="font-size: 9.5pt;">${kopAlamat}</div>
+        </div>
+
+        <div style="font-weight: bold; font-style: italic; font-size: 10.5pt; margin-bottom: 12px;">"PRO JUSTITIA"</div>
+
+        <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size: 13pt; margin-bottom: 14px;">
+          BERITA ACARA OLAH TKP
+        </div>
+
+        <p style="text-align: justify; margin-bottom: 8px;">
+          Pada hari <b>${tkpParsed.hari}</b> tanggal <b>${tkpParsed.tanggalLengkap}</b>, sekira pukul <b>${tkpJamStr} WIB (${tkpWaktuKet})</b>, saya:
+        </p>
+
+        <div style="text-align: center; font-weight: bold; margin: 8px 0;">${penyidikNama}</div>
+
+        <p style="text-align: justify; margin-bottom: 8px;">
+          Pangkat / NRP ${penyidikPangkatNrp}, Jabatan selaku ${penyidikJabatan}, bersama-sama dengan :
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11pt;">
+          ${anggotaRows}
+        </table>
+
+        <p style="text-align: justify; margin-bottom: 10px;">
+          Berdasarkan Laporan Polisi Nomor: <b>${lpNomor}</b>, hari <b>${laporParsed.hari}</b> tanggal <b>${laporParsed.tanggalLengkap}</b> pukul <b>${laporJamStr} WIB (${laporWaktuKet})</b>, telah melakukan Olah Tempat Kejadian Perkara sehubungan dengan peristiwa tindak pidana <b>${perkaraBunyiPasal}</b> di ${tkpAlamat}.
+        </p>
+
+        <div style="font-weight: bold; margin-top: 10px; margin-bottom: 6px;">HASIL YANG DITEMUKAN :</div>
+
+        <ol style="margin-left: 18px; padding-left: 4px; text-align: justify;">
+          <li style="margin-bottom: 6px;">
+            <b>Tempat Kejadian Perkara :</b><br/>
+            ${tkpAlamat}
+          </li>
+          <li style="margin-bottom: 6px;">
+            <b>Situasi TKP :</b><br/>
+            ${tkpSituasi}
+          </li>
+          <li style="margin-bottom: 6px;">
+            <b>Hasil yang Ditemukan di TKP :</b><br/>
+            ${tkpHasilTemuan}
+          </li>
+          <li style="margin-bottom: 6px;">
+            <b>Barang Bukti yang ditemukan di TKP antara lain :</b><br/>
+            ${tkpBB}
+          </li>
+        </ol>
+
+        <p style="text-align: justify; margin-top: 14px; margin-bottom: 24px;">
+          Demikian Berita Acara pemeriksaan TKP ini dibuat dengan sebenar-benarnya dengan kekuatan Sumpah Jabatan, kemudian ditutup dan ditandatangani pada hari dan tanggal tersebut di atas.
+        </p>
+
+        <table style="width: 100%; text-align: center; margin-top: 18px;">
+          <tr>
+            <td style="width: 40%; vertical-align: top;">
+              <div style="font-weight: bold;">PENYIDIK</div>
+              <div style="height: 60px;"></div>
+              <div style="font-weight: bold; text-decoration: underline;">${penyidikNama}</div>
+              <div style="font-size: 10pt;">${penyidikPangkatNrp}</div>
+            </td>
+            <td style="width: 20%; vertical-align: middle;">
+            <td style="width: 40%; vertical-align: top;">
+              <div style="font-weight: bold;">PENYIDIK PEMBANTU</div>
+              <div style="height: 60px;"></div>
+              <div style="font-weight: bold; text-decoration: underline;">${pembantu.nama}</div>
+              <div style="font-size: 10pt;">${pembantu.pangkat} NRP ${pembantu.nrp}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      // Generate QR Code
+      const qrBox = document.getElementById('qrcode-box');
+      if (qrBox && window.QRCode) {
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, {
+          text: `${lpNomor} | ${tkpParsed.tanggalLengkap} ${tkpJamStr} WIB`,
+          width: 72,
+          height: 72,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    // Fungsi Scan OCR (JPG/PNG/PDF)
+    async function handleOCRUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById('ocr-status');
+      const resultBox = document.getElementById('ocr-result-box');
+      const rawTextarea = document.getElementById('ocr-raw-text');
+
+      status.textContent = 'Memproses file scan... mohon tunggu.';
+      try {
+        let imageSource = file;
+        if (file.type === 'application/pdf' && window.pdfjsLib) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const page = await pdf.getPage(1);
+          const viewport = page.getViewport({ scale: 1.5 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          imageSource = canvas;
+        }
+        const { data: { text } } = await Tesseract.recognize(imageSource, 'ind');
+        rawTextarea.value = text;
+        resultBox.classList.remove('hidden');
+        status.textContent = `Selesai membaca: ${file.name}`;
+      } catch (err) {
+        status.textContent = 'Gagal membaca file. Pastikan format JPG/PNG/PDF jelas.';
+      }
+    }
+
+    function applyOCRToForm() {
+      const text = document.getElementById('ocr-raw-text').value;
+      if (!text.trim()) return;
+      document.getElementById('tkp-situasi').value = text.trim();
+      renderDocument();
+    }
+
+    // Ekspor ke PDF
+    function downloadPDF() {
+      const element = document.getElementById('pdf-document');
+      const opt = {
+        margin: 0,
+        filename: 'BA_Olah_TKP.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      updateWaktuOtomatis('tkp');
+      updateWaktuOtomatis('lapor');
+      renderReguEditors();
+      renderDocument();
+    });
+  </script>
+</body>
+
+</html>
