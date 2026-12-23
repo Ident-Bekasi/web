@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAPSIT Penjagaan - Polres Metro Bekasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar gelap */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        /* Animasi transisi tab */
+        .tab-content {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Pastikan ikon kalender/jam native tetap terlihat rapi di mode gelap */
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-black text-zinc-100 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Header Aplikasi -->
+    <header class="bg-zinc-950/90 backdrop-blur-md text-white sticky top-0 z-30 border-b border-zinc-800">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-11 flex items-center justify-center shrink-0">
+                    <!-- Logo Korps Sabhara Vektor Tanpa Background -->
+                    <svg class="w-10 h-11 drop-shadow-md" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Bentuk Perisai Dasar -->
+                        <path d="M100 8 C145 8 182 22 188 30 L188 122 C188 178 138 208 100 224 C62 208 12 178 12 122 L12 30 C18 22 55 8 100 8 Z" fill="#b91c1c" stroke="#000" stroke-width="5"/>
+                        <!-- Pita Hitam Atas -->
+                        <path d="M12 30 C18 22 55 8 100 8 C145 8 182 22 188 30 L188 64 C150 50 50 50 12 64 Z" fill="#09090b" stroke="#000" stroke-width="3"/>
+                        <!-- Teks Melengkung KORPS SABHARA -->
+                        <defs>
+                            <path id="sabharaTextCurve" d="M 24 52 Q 100 26 176 52"/>
+                        </defs>
+                        <text fill="#facc15" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="16" letter-spacing="0.5">
+                            <textPath href="#sabharaTextCurve" startOffset="50%" text-anchor="middle">KORPS SABHARA</textPath>
+                        </text>
+                        <!-- Sinar Kuning (Roda/Bintang) -->
+                        <g transform="translate(100,128)">
+                            <polygon fill="#facc15" stroke="#000" stroke-width="2"
+                                points="0,-62 7,-45 19,-58 21,-40 37,-49 34,-31 51,-35 42,-19 60,-18 46,-5 62,4 45,11 56,26 38,26 43,43 26,38 26,56 11,45 4,62 -5,46 -18,60 -19,42 -35,51 -31,34 -49,37 -40,21 -58,19 -45,7 -62,0 -45,-7 -58,-19 -40,-21 -49,-37 -31,-34 -35,-51 -19,-42 -18,-60 -5,-46"/>
+                            <!-- Lingkaran Putih Tengah -->
+                            <circle cx="0" cy="0" r="34" fill="#ffffff" stroke="#000" stroke-width="2.5"/>
+                            <!-- 3 Bintang Kuning -->
+                            <polygon points="0,-27 2.5,-21 8.5,-21 3.5,-17 5.5,-11 0,-15 -5.5,-11 -3.5,-17 -8.5,-21 -2.5,-21" fill="#facc15" stroke="#000" stroke-width="1"/>
+                            <polygon points="-14,-20 -12,-15 -7,-15 -11,-12 -9.5,-7 -14,-10 -18.5,-7 -17,-12 -21,-15 -16,-15" fill="#facc15" stroke="#000" stroke-width="1"/>
+                            <polygon points="14,-20 16,-15 21,-15 17,-12 18.5,-7 14,-10 9.5,-7 11,-12 7,-15 12,-15" fill="#facc15" stroke="#000" stroke-width="1"/>
+                            <!-- Perisai/Tugu Merah Tengah -->
+                            <rect x="-7" y="-10" width="14" height="32" rx="1" fill="#dc2626" stroke="#000" stroke-width="1.5"/>
+                            <rect x="-10" y="-12" width="20" height="4" rx="1" fill="#dc2626" stroke="#000" stroke-width="1.5"/>
+                            <rect x="-12" y="20" width="24" height="5" rx="1" fill="#dc2626" stroke="#000" stroke-width="1.5"/>
+                            <!-- Tongkat Silang Kuning -->
+                            <line x1="-18" y1="18" x2="18" y2="-10" stroke="#000" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="-18" y1="18" x2="18" y2="-10" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="18" y1="18" x2="-18" y2="-10" stroke="#000" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="18" y1="18" x2="-18" y2="-10" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Borgol Perak/Putih -->
+                            <circle cx="-13" cy="11" r="8" fill="none" stroke="#000" stroke-width="4"/>
+                            <circle cx="-13" cy="11" r="8" fill="none" stroke="#e4e4e7" stroke-width="2"/>
+                            <circle cx="13" cy="11" r="8" fill="none" stroke="#000" stroke-width="4"/>
+                            <circle cx="13" cy="11" r="8" fill="none" stroke="#e4e4e7" stroke-width="2"/>
+                            <line x1="-5" y1="11" x2="5" y2="11" stroke="#000" stroke-width="3"/>
+                            <line x1="-5" y1="11" x2="5" y2="11" stroke="#e4e4e7" stroke-width="1.5"/>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-white">LAPSIT <span class="text-amber-400">Penjagaan</span></h1>
+                    <p class="text-[11px] text-zinc-400">Mako Polres Metro Bekasi</p>
+                </div>
+            </div>
+            <button type="button" onclick="resetForm()" title="Reset ke Data Awal" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-300 px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-zinc-800 shrink-0">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span class="hidden sm:inline">Reset</span>
+            </button>
+        </div>
+
+        <!-- Navigasi 2 Menu Tab Minimalis -->
+        <div class="max-w-3xl mx-auto px-4 pb-2.5">
+            <nav class="flex p-1 bg-zinc-900 rounded-xl border border-zinc-800/80 gap-1" aria-label="Tabs">
+                <button type="button" id="tabBtn1" onclick="switchTab(1)" class="flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2 bg-zinc-800 text-white shadow-sm">
+                    <i class="fa-solid fa-file-signature text-amber-400"></i>
+                    <span>1. Pengisian Data</span>
+                </button>
+                <button type="button" id="tabBtn2" onclick="switchTab(2)" class="flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>2. Foto Dokumentasi</span>
+                    <span id="photoCountBadge" class="ml-0.5 bg-amber-500 text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-3xl w-full mx-auto px-4 py-5 flex-grow">
+
+        <!-- Toast Notifikasi -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="bg-zinc-900 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl border border-zinc-700 flex items-center gap-3 text-xs sm:text-sm font-medium">
+                <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                <span id="toastMsg">Pesan berhasil disalin!</span>
+            </div>
+        </div>
+
+        <!-- TAB 1: FORM PENGISIAN DATA -->
+        <section id="tabContent1" class="tab-content space-y-4">
+            
+            <form id="lapsitForm" class="space-y-4" oninput="updatePreview()">
+                
+                <!-- Card: Header & Perihal (Disembunyikan) -->
+                <div class="hidden bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-zinc-800/80 flex items-center gap-2">
+                        <i class="fa-solid fa-envelope-open-text text-amber-400 text-xs"></i>
+                        <h2 class="font-semibold text-zinc-300 text-xs uppercase tracking-wider">Header & Perihal</h2>
+                    </div>
+                    <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="kepada" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Kepada Yth.</label>
+                            <input type="text" id="kepada" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="KAPOLDA METRO JAYA">
+                        </div>
+                        <div>
+                            <label for="dari" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Dari</label>
+                            <input type="text" id="dari" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="KAPOLRES METRO BEKASI">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="perihal" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Perihal</label>
+                            <input type="text" id="perihal" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="Pelaksanaan Tugas penjagaan Mako Polres Metro Bekasi.">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="salamPembuka" class="block text-[11px] font-medium text-zinc-400 uppercase">Salam Pembuka <span class="text-amber-400 normal-case">(Otomatis sesuai jam)</span></label>
+                            </div>
+                            <input type="text" id="salamPembuka" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="Selamat pagi jenderal mohon ijin melaporkan kegiatan sbb :">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: 1. Waktu & 2. Tempat -->
+                <div class="bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-zinc-800/80 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-amber-400 text-xs"></i>
+                            <h2 class="font-semibold text-zinc-300 text-xs uppercase tracking-wider">1. Waktu & 2. Tempat</h2>
+                        </div>
+                        <button type="button" onclick="setNow()" class="text-[11px] font-medium text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded-lg transition">
+                            <i class="fa-solid fa-bolt mr-1"></i>Waktu Sekarang
+                        </button>
+                    </div>
+                    <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Input Hari disembunyikan, otomatis terisi dari tanggal -->
+                        <input type="hidden" id="hari" value="SENIN">
+
+                        <!-- Form Tanggal dengan Tombol Kalender -->
+                        <div>
+                            <label for="tanggal" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Tanggal</label>
+                            <div class="relative flex items-center">
+                                <input type="text" id="tanggal" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 pl-3.5 pr-11 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="14 Desember 2026.">
+                                <input type="date" id="datePicker" class="sr-only" onchange="onDatePicked(this.value)">
+                                <button type="button" onclick="openPicker('datePicker')" title="Pilih dari Kalender" class="absolute right-1.5 p-2 text-amber-400 hover:text-amber-300 hover:bg-zinc-800 rounded-lg transition">
+                                    <i class="fa-regular fa-calendar-days text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Form Jam dengan Tombol Pilihan Jam -->
+                        <div>
+                            <label for="pukul" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Pukul</label>
+                            <div class="relative flex items-center">
+                                <input type="text" id="pukul" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 pl-3.5 pr-11 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="10.00 WIB.">
+                                <input type="time" id="timePicker" class="sr-only" onchange="onTimePicked(this.value)">
+                                <button type="button" onclick="openPicker('timePicker')" title="Pilih Jam" class="absolute right-1.5 p-2 text-amber-400 hover:text-amber-300 hover:bg-zinc-800 rounded-lg transition">
+                                    <i class="fa-regular fa-clock text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="lokasi" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Tempat / Lokasi</label>
+                            <input type="text" id="lokasi" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="Pos Penjagaan Mako Polres Metro Bekasi.">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: 3. Personil -->
+                <div class="bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-zinc-800/80 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-users text-amber-400 text-xs"></i>
+                            <h2 class="font-semibold text-zinc-300 text-xs uppercase tracking-wider">3. Personil</h2>
+                        </div>
+                        <button type="button" onclick="openReguModal()" class="text-[11px] font-medium text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Pengaturan Regu</span>
+                        </button>
+                    </div>
+                    <div class="p-4 grid grid-cols-3 gap-3">
+                        <div>
+                            <label for="jumlahPersonil" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Jumlah</label>
+                            <input type="number" id="jumlahPersonil" min="0" oninput="autoCalcHadir()" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="4">
+                        </div>
+                        <div>
+                            <label for="kurangPersonil" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Kurang</label>
+                            <input type="number" id="kurangPersonil" min="0" oninput="autoCalcHadir()" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="1">
+                        </div>
+                        <div>
+                            <label for="hadirPersonil" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Hadir</label>
+                            <input type="number" id="hadirPersonil" min="0" class="w-full rounded-xl bg-zinc-800/70 border border-zinc-700 text-amber-400 font-bold px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500 transition" value="3">
+                        </div>
+                        <div class="col-span-3">
+                            <label for="satuanPersonil" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Keterangan Jumlah</label>
+                            <input type="text" id="satuanPersonil" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="Anggota Piket Jaga.">
+                        </div>
+                        <div class="col-span-3">
+                            <label for="keteranganPersonil" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Keterangan (Daftar Kurang/Terlambat/dll)</label>
+                            <textarea id="keteranganPersonil" rows="2" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">1) BRIPTU LALU A (Terlambat)</textarea>
+                        </div>
+                        <div class="col-span-3">
+                            <label for="piketTambahan" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Personil Pendamping / Tambahan</label>
+                            <input type="text" id="piketTambahan" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="Anggota Piket Provost.">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: 4. Kegiatan & Situasi -->
+                <div class="bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-zinc-800/80 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-amber-400 text-xs"></i>
+                        <h2 class="font-semibold text-zinc-300 text-xs uppercase tracking-wider">4. Kegiatan & Situasi</h2>
+                    </div>
+                    <div class="p-4 space-y-3.5">
+                        <div>
+                            <label for="kegiatan" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Uraian Kegiatan</label>
+                            <textarea id="kegiatan" rows="4" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition leading-relaxed">Anggota Penjagaan melaksanakan tugas rutin Pelayanan sesuai SOP , Penjagaan dan patroli di pos jaga Mako Polres , mengisi buku mutasi,mengecek perlengkapan piket (Senpi, Rompi, Helm, Tongkat) dan selalu jaga kebersihan Penjagaan serta tingkatkan selalu kewaspadaan Mako.</textarea>
+                        </div>
+                        <div>
+                            <label for="situasi" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Situasi & Penutup</label>
+                            <textarea id="situasi" rows="2" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition">Situasi Sampai saat ini aman dan kondusif, demikian yang dapat kami laporkan Jendral</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Penandatangan -->
+                <div class="bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-zinc-800/80 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-amber-400 text-xs"></i>
+                        <h2 class="font-semibold text-zinc-300 text-xs uppercase tracking-wider">Penandatangan</h2>
+                    </div>
+                    <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="jabatan" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Jabatan</label>
+                            <input type="text" id="jabatan" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="KAPOLRES METRO BEKASI">
+                        </div>
+                        <div>
+                            <label for="namaPejabat" class="block text-[11px] font-medium text-zinc-400 uppercase mb-1">Nama & Pangkat</label>
+                            <input type="text" id="namaPejabat" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition" value="KBP. ANDI ODDANG RIUH HUTOMO, S.I.K.,M.H.">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Pratinjau WhatsApp -->
+                <div class="bg-zinc-950 rounded-2xl border border-emerald-900/60 overflow-hidden">
+                    <div class="bg-emerald-950/30 px-4 py-2.5 border-b border-emerald-900/40 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                            <h2 class="font-semibold text-emerald-300 text-xs uppercase tracking-wider">Pratinjau Pesan</h2>
+                        </div>
+                        <button type="button" onclick="copyText()" class="text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-zinc-800 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Salin
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <pre id="waPreview" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-zinc-300 bg-zinc-900/80 p-3.5 rounded-xl border border-zinc-800 leading-relaxed"></pre>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button type="button" onclick="switchTab(2)" class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-camera text-amber-400"></i>
+                        <span>Upload Foto</span>
+                    </button>
+                    <button type="button" onclick="sendToWhatsApp()" class="flex-[1.5] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold py-3 px-5 rounded-xl shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Kirim via WhatsApp</span>
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- TAB 2: UPLOAD FOTO DOKUMENTASI -->
+        <section id="tabContent2" class="tab-content hidden space-y-4">
+            <div class="bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden">
+                <div class="px-4 py-3 border-b border-zinc-800/80 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-images text-amber-400 text-xs"></i>
+                        <h2 class="font-semibold text-zinc-300 text-xs uppercase tracking-wider">Foto Dokumentasi</h2>
+                    </div>
+                    <button type="button" id="clearPhotosBtn" onclick="clearAllPhotos()" class="hidden text-[11px] font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 rounded-lg border border-rose-500/30 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i>Hapus Semua
+                    </button>
+                </div>
+
+                <div class="p-4 space-y-4">
+                    <label for="photoInput" id="dropZone" class="border border-dashed border-zinc-700 hover:border-amber-500 bg-zinc-900/50 hover:bg-zinc-900 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition group">
+                        <div class="w-14 h-14 rounded-full bg-zinc-800 border border-zinc-700 text-amber-400 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                        </div>
+                        <p class="font-semibold text-zinc-200 text-sm">Ketuk untuk pilih foto atau seret ke sini</p>
+                        <p class="text-xs text-zinc-500 mt-1">JPG, PNG, WEBP • Bisa lebih dari 1 foto</p>
+                        <input type="file" id="photoInput" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)">
+                    </label>
+
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-start gap-2.5 text-xs text-zinc-400">
+                        <i class="fa-solid fa-circle-info text-amber-400 mt-0.5 shrink-0"></i>
+                        <p>Tombol <strong class="text-zinc-200">Kirim via WhatsApp</strong> membawa teks laporan. Silakan lampirkan foto dokumentasi langsung di ruang chat WhatsApp.</p>
+                    </div>
+
+                    <div id="photoGalleryContainer">
+                        <div id="emptyPhotoState" class="text-center py-8 text-zinc-600">
+                            <i class="fa-regular fa-image text-3xl mb-2 opacity-60"></i>
+                            <p class="text-xs font-medium">Belum ada foto yang diunggah.</p>
+                        </div>
+                        <div id="photoGallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="switchTab(1)" class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Kembali ke Data</span>
+                </button>
+                <button type="button" onclick="sendToWhatsApp()" class="flex-[1.5] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold py-3 px-5 rounded-xl shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Kirim via WhatsApp</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-900 mt-6 py-4 text-center text-[11px] text-zinc-600">
+        <p>&copy; 2026 LAPSIT Penjagaan • Polres Metro Bekasi</p>
+    </footer>
+
+    <!-- Modal Pengaturan Regu (3 Regu x 4 Anggota) -->
+    <div id="reguModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header Modal -->
+            <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/60">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear text-amber-400"></i>
+                    <h3 class="text-sm font-bold text-zinc-100">Pengaturan Regu Jaga</h3>
+                </div>
+                <button type="button" onclick="closeReguModal()" class="text-zinc-400 hover:text-white w-8 h-8 rounded-lg hover:bg-zinc-800 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Tab Pilih Regu -->
+            <div class="px-4 pt-3 pb-2 border-b border-zinc-800/70">
+                <div class="grid grid-cols-3 gap-1.5 p-1 bg-zinc-900 rounded-xl border border-zinc-800">
+                    <button type="button" id="reguTabBtn0" onclick="selectReguTab(0)" class="py-1.5 text-xs font-semibold rounded-lg transition bg-amber-500 text-black">Regu 1</button>
+                    <button type="button" id="reguTabBtn1" onclick="selectReguTab(1)" class="py-1.5 text-xs font-semibold rounded-lg transition text-zinc-400 hover:text-zinc-200">Regu 2</button>
+                    <button type="button" id="reguTabBtn2" onclick="selectReguTab(2)" class="py-1.5 text-xs font-semibold rounded-lg transition text-zinc-400 hover:text-zinc-200">Regu 3</button>
+                </div>
+            </div>
+
+            <!-- Daftar 4 Anggota Regu -->
+            <div id="reguMembersContainer" class="p-4 overflow-y-auto space-y-2.5 flex-grow">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-4 py-3 border-t border-zinc-800 bg-zinc-900/60 flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="saveReguData()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-zinc-700 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Simpan Pengaturan</span>
+                </button>
+                <button type="button" onclick="applyActiveReguToForm()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Terapkan ke Form</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hariList = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+        const bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        let uploadedPhotos = [];
+
+        // Data default 3 Regu x 4 Anggota
+        const defaultReguData = [
+            {
+                name: 'Regu 1',
+                members: [
+                    { nama: 'BRIPTU LALU A', status: 'Terlambat' },
+                    { nama: 'BRIPKA AHMAD FAUZI', status: 'Hadir' },
+                    { nama: 'BRIGADIR RIZKY P', status: 'Hadir' },
+                    { nama: 'BRIPDA DIMAS S', status: 'Hadir' }
+                ]
+            },
+            {
+                name: 'Regu 2',
+                members: [
+                    { nama: 'AIPDA HENDRA K', status: 'Hadir' },
+                    { nama: 'BRIGADIR BAGUS W', status: 'Hadir' },
+                    { nama: 'BRIPTU ANDI S', status: 'Hadir' },
+                    { nama: 'BRIPDA RAKA M', status: 'Hadir' }
+                ]
+            },
+            {
+                name: 'Regu 3',
+                members: [
+                    { nama: 'AIPTU BUDI SANTOSO', status: 'Hadir' },
+                    { nama: 'BRIPKA WAHYU H', status: 'Hadir' },
+                    { nama: 'BRIGADIR FIKRI A', status: 'Hadir' },
+                    { nama: 'BRIPDA ILHAM R', status: 'Hadir' }
+                ]
+            }
+        ];
+
+        let reguData = JSON.parse(localStorage.getItem('lapsit_regu_data')) || JSON.parse(JSON.stringify(defaultReguData));
+        let activeReguIndex = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePreview();
+            setupDragAndDrop();
+        });
+
+        // Fungsi Modal Pengaturan Regu
+        function openReguModal() {
+            const modal = document.getElementById('reguModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            selectReguTab(activeReguIndex);
+        }
+
+        function closeReguModal() {
+            const modal = document.getElementById('reguModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectReguTab(index) {
+            activeReguIndex = index;
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`reguTabBtn${i}`);
+                if (i === index) {
+                    btn.className = 'py-1.5 text-xs font-semibold rounded-lg transition bg-amber-500 text-black';
+                } else {
+                    btn.className = 'py-1.5 text-xs font-semibold rounded-lg transition text-zinc-400 hover:text-zinc-200';
+                }
+            }
+            renderReguMembers();
+        }
+
+        function renderReguMembers() {
+            const container = document.getElementById('reguMembersContainer');
+            const members = reguData[activeReguIndex].members;
+            const statusOptions = ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Dinas', 'TK'];
+
+            container.innerHTML = members.map((m, idx) => `
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-amber-400 uppercase tracking-wide">Anggota ${idx + 1}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                            type="text"
+                            value="${m.nama}"
+                            placeholder="Nama & Pangkat"
+                            oninput="reguData[${activeReguIndex}].members[${idx}].nama = this.value"
+                            class="sm:col-span-2 w-full rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 px-3 py-2 text-xs focus:outline-none focus:border-amber-500 transition"
+                        >
+                        <select
+                            onchange="reguData[${activeReguIndex}].members[${idx}].status = this.value"
+                            class="w-full rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-100 px-2.5 py-2 text-xs focus:outline-none focus:border-amber-500 transition"
+                        >
+                            ${statusOptions.map(opt => `<option value="${opt}" ${m.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveReguData() {
+            localStorage.setItem('lapsit_regu_data', JSON.stringify(reguData));
+            showToast(`Pengaturan ${reguData[activeReguIndex].name} disimpan`, 'fa-floppy-disk');
+        }
+
+        function applyActiveReguToForm() {
+            saveReguData();
+            const members = reguData[activeReguIndex].members;
+            const total = members.length;
+            const tidakHadir = members.filter(m => m.status !== 'Hadir');
+            const hadir = total - tidakHadir.length;
+
+            document.getElementById('jumlahPersonil').value = total;
+            document.getElementById('kurangPersonil').value = tidakHadir.length;
+            document.getElementById('hadirPersonil').value = hadir;
+
+            if (tidakHadir.length > 0) {
+                const ket = tidakHadir.map((m, i) => `${i + 1}) ${m.nama} (${m.status})`).join('\n');
+                document.getElementById('keteranganPersonil').value = ket;
+            } else {
+                document.getElementById('keteranganPersonil').value = 'Nihil';
+            }
+
+            updatePreview();
+            closeReguModal();
+            showToast(`${reguData[activeReguIndex].name} diterapkan ke form`, 'fa-check-double');
+        }
+
+        // Pindah Tab
+        function switchTab(tabNumber) {
+            const tab1 = document.getElementById('tabContent1');
+            const tab2 = document.getElementById('tabContent2');
+            const btn1 = document.getElementById('tabBtn1');
+            const btn2 = document.getElementById('tabBtn2');
+
+            if (tabNumber === 1) {
+                tab1.classList.remove('hidden');
+                tab2.classList.add('hidden');
+                btn1.className = "flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2 bg-zinc-800 text-white shadow-sm";
+                btn2.className = "flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50";
+            } else {
+                tab1.classList.add('hidden');
+                tab2.classList.remove('hidden');
+                btn2.className = "flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2 bg-zinc-800 text-white shadow-sm";
+                btn1.className = "flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50";
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Buka dialog kalender / jam native
+        function openPicker(id) {
+            const el = document.getElementById(id);
+            if (el && typeof el.showPicker === 'function') {
+                el.showPicker();
+            } else {
+                el.focus();
+                el.click();
+            }
+        }
+
+        // Saat tanggal dipilih dari kalender
+        function onDatePicked(val) {
+            if (!val) return;
+            const [year, month, day] = val.split('-').map(Number);
+            const dateObj = new Date(year, month - 1, day);
+            document.getElementById('hari').value = hariList[dateObj.getDay()];
+            document.getElementById('tanggal').value = `${day} ${bulanList[month - 1]} ${year}.`;
+            updatePreview();
+        }
+
+        // Saat jam dipilih dari pemilih jam
+        function onTimePicked(val) {
+            if (!val) return;
+            const [hourStr, minuteStr] = val.split(':');
+            const hour = parseInt(hourStr, 10);
+            document.getElementById('pukul').value = `${hourStr}.${minuteStr} WIB.`;
+            updateGreetingByHour(hour);
+            updatePreview();
+        }
+
+        // Otomasi salam pembuka berdasarkan jam
+        function updateGreetingByHour(hour) {
+            let sapaan = 'pagi';
+            if (hour >= 11 && hour < 15) sapaan = 'siang';
+            else if (hour >= 15 && hour < 18) sapaan = 'sore';
+            else if (hour >= 18 || hour < 4) sapaan = 'malam';
+
+            document.getElementById('salamPembuka').value = `Selamat ${sapaan} jenderal mohon ijin melaporkan kegiatan sbb :`;
+        }
+
+        // Hitung otomatis jumlah hadir
+        function autoCalcHadir() {
+            const total = parseInt(document.getElementById('jumlahPersonil').value) || 0;
+            const kurang = parseInt(document.getElementById('kurangPersonil').value) || 0;
+            document.getElementById('hadirPersonil').value = Math.max(0, total - kurang);
+            updatePreview();
+        }
+
+        // Set waktu sekarang
+        function setNow() {
+            const now = new Date();
+            const jam = String(now.getHours()).padStart(2, '0');
+            const menit = String(now.getMinutes()).padStart(2, '0');
+
+            document.getElementById('hari').value = hariList[now.getDay()];
+            document.getElementById('tanggal').value = `${now.getDate()} ${bulanList[now.getMonth()]} ${now.getFullYear()}.`;
+            document.getElementById('pukul').value = `${jam}.${menit} WIB.`;
+
+            updateGreetingByHour(now.getHours());
+            updatePreview();
+            showToast('Waktu diperbarui ke saat ini', 'fa-clock');
+        }
+
+        // Susun teks laporan WhatsApp
+        function buildReportText() {
+            const kepada = document.getElementById('kepada').value.trim();
+            const dari = document.getElementById('dari').value.trim();
+            const perihal = document.getElementById('perihal').value.trim();
+            const salamPembuka = document.getElementById('salamPembuka').value.trim();
+
+            const hari = document.getElementById('hari').value.trim();
+            const tanggal = document.getElementById('tanggal').value.trim();
+            const pukul = document.getElementById('pukul').value.trim();
+            const lokasi = document.getElementById('lokasi').value.trim();
+
+            const jumlah = document.getElementById('jumlahPersonil').value.trim();
+            const satuan = document.getElementById('satuanPersonil').value.trim();
+            const kurang = document.getElementById('kurangPersonil').value.trim();
+            const hadir = document.getElementById('hadirPersonil').value.trim();
+            const keterangan = document.getElementById('keteranganPersonil').value.trim();
+            const piketTambahan = document.getElementById('piketTambahan').value.trim();
+
+            const kegiatan = document.getElementById('kegiatan').value.trim();
+            const situasi = document.getElementById('situasi').value.trim();
+            const jabatan = document.getElementById('jabatan').value.trim();
+            const namaPejabat = document.getElementById('namaPejabat').value.trim();
+
+            let text = `*KEPADA YTH ${kepada}*\n\n`;
+            text += `*DARI : ${dari}*\n\n`;
+            text += `*PERIHAL*: \n${perihal}\n\n`;
+            text += `${salamPembuka} \n\n`;
+
+            text += `*1. WAKTU :*\n`;
+            text += `Hari : *${hari}.*\n`;
+            text += `Tanggal : ${tanggal}\n`;
+            text += `Pukul. : ${pukul}\n\n`;
+
+            text += `*2.TEMPAT/LOKASI :*\n`;
+            text += `- ${lokasi}\n\n`;
+
+            text += `*3. PERSONIL :*\n`;
+            text += `- Jumlah : ${jumlah} ${satuan}\n`;
+            text += `- Kurang : ${kurang}\n`;
+            text += `- Hadir : ${hadir}\n`;
+            text += keterangan ? `- Keterangan : \n${keterangan}\n\n` : `- Keterangan : Nihil\n\n`;
+            if (piketTambahan) text += `- ${piketTambahan}\n\n`;
+
+            text += `*4. KEGIATAN :*  \n`;
+            text += `- ${kegiatan}\n\n`;
+
+            text += `${situasi} \n\n`;
+            text += `Hormat Kami :\n`;
+            text += `*${jabatan}*\n`;
+            text += `*${namaPejabat}*`;
+
+            if (uploadedPhotos.length > 0) {
+                text += `\n\n_(Dokumentasi foto: ${uploadedPhotos.length} foto terlampir)_`;
+            }
+
+            return text;
+        }
+
+        function updatePreview() {
+            document.getElementById('waPreview').textContent = buildReportText();
+        }
+
+        function copyText() {
+            const textArea = document.createElement('textarea');
+            textArea.value = buildReportText();
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Teks laporan berhasil disalin!', 'fa-circle-check');
+            } catch (err) {
+                showToast('Gagal menyalin teks', 'fa-circle-exclamation');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function sendToWhatsApp() {
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(buildReportText())}`;
+            window.open(waUrl, '_blank');
+        }
+
+        function resetForm() {
+            document.getElementById('kepada').value = 'KAPOLDA METRO JAYA';
+            document.getElementById('dari').value = 'KAPOLRES METRO BEKASI';
+            document.getElementById('perihal').value = 'Pelaksanaan Tugas penjagaan Mako Polres Metro Bekasi.';
+            document.getElementById('salamPembuka').value = 'Selamat pagi jenderal mohon ijin melaporkan kegiatan sbb :';
+            document.getElementById('hari').value = 'SENIN';
+            document.getElementById('tanggal').value = '14 Desember 2026.';
+            document.getElementById('pukul').value = '10.00 WIB.';
+            document.getElementById('lokasi').value = 'Pos Penjagaan Mako Polres Metro Bekasi.';
+            document.getElementById('jumlahPersonil').value = '4';
+            document.getElementById('kurangPersonil').value = '1';
+            document.getElementById('hadirPersonil').value = '3';
+            document.getElementById('satuanPersonil').value = 'Anggota Piket Jaga.';
+            document.getElementById('keteranganPersonil').value = '1) BRIPTU LALU A (Terlambat)';
+            document.getElementById('piketTambahan').value = 'Anggota Piket Provost.';
+            document.getElementById('kegiatan').value = 'Anggota Penjagaan melaksanakan tugas rutin Pelayanan sesuai SOP , Penjagaan dan patroli di pos jaga Mako Polres , mengisi buku mutasi,mengecek perlengkapan piket (Senpi, Rompi, Helm, Tongkat) dan selalu jaga kebersihan Penjagaan serta tingkatkan selalu kewaspadaan Mako.';
+            document.getElementById('situasi').value = 'Situasi Sampai saat ini aman dan kondusif, demikian yang dapat kami laporkan Jendral';
+            document.getElementById('jabatan').value = 'KAPOLRES METRO BEKASI';
+            document.getElementById('namaPejabat').value = 'KBP. ANDI ODDANG RIUH HUTOMO, S.I.K.,M.H.';
+            updatePreview();
+            showToast('Form dikembalikan ke data awal', 'fa-rotate-left');
+        }
+
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eName => {
+                dropZone.addEventListener(eName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+            });
+            ['dragenter', 'dragover'].forEach(eName => {
+                dropZone.addEventListener(eName, () => dropZone.classList.add('border-amber-500', 'bg-zinc-900'), false);
+            });
+            ['dragleave', 'drop'].forEach(eName => {
+                dropZone.addEventListener(eName, () => dropZone.classList.remove('border-amber-500', 'bg-zinc-900'), false);
+            });
+            dropZone.addEventListener('drop', e => processFiles(e.dataTransfer.files), false);
+        }
+
+        function handlePhotoUpload(event) {
+            processFiles(event.target.files);
+            event.target.value = '';
+        }
+
+        function processFiles(files) {
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    uploadedPhotos.push({ id: Date.now() + Math.random(), name: file.name, url: e.target.result, caption: '' });
+                    renderPhotos();
+                    updatePreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            showToast('Foto ditambahkan', 'fa-image');
+        }
+
+        function renderPhotos() {
+            const gallery = document.getElementById('photoGallery');
+            const emptyState = document.getElementById('emptyPhotoState');
+            const badge = document.getElementById('photoCountBadge');
+            const clearBtn = document.getElementById('clearPhotosBtn');
+
+            if (uploadedPhotos.length === 0) {
+                gallery.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                badge.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            gallery.classList.remove('hidden');
+            badge.classList.remove('hidden');
+            badge.textContent = uploadedPhotos.length;
+            clearBtn.classList.remove('hidden');
+
+            gallery.innerHTML = '';
+            uploadedPhotos.forEach((photo, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden flex flex-col';
+                card.innerHTML = `
+                    <div class="relative aspect-video bg-zinc-950 overflow-hidden">
+                        <img src="${photo.url}" alt="${photo.name}" class="w-full h-full object-cover">
+                        <button type="button" onclick="removePhoto(${index})" class="absolute top-2 right-2 bg-black/70 hover:bg-rose-600 text-white w-7 h-7 rounded-full flex items-center justify-center transition" title="Hapus Foto">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                        <span class="absolute bottom-2 left-2 bg-black/75 text-zinc-200 text-[10px] font-medium px-2 py-0.5 rounded-md">Foto #${index + 1}</span>
+                    </div>
+                    <div class="p-2">
+                        <input type="text" placeholder="Keterangan (opsional)..." value="${photo.caption}" oninput="uploadedPhotos[${index}].caption = this.value" class="w-full text-xs rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-200 px-2.5 py-1.5 focus:outline-none focus:border-amber-500">
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            renderPhotos();
+            updatePreview();
+        }
+
+        function clearAllPhotos() {
+            uploadedPhotos = [];
+            renderPhotos();
+            updatePreview();
+            showToast('Semua foto dihapus', 'fa-trash-can');
+        }
+
+        let toastTimer;
+        function showToast(message, iconClass = 'fa-circle-check') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            document.getElementById('toastIcon').className = `fa-solid ${iconClass} text-emerald-400 text-base`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+    </script>
+</body>
+</html>
